@@ -106,8 +106,8 @@ public class UserDAO {
     }
     public boolean updateStaff(int userId,String username, String fullname){
         String sql= """
-                UPDARE users
-                SET username=? , full name= ? 
+                UPDATE users
+                SET username=? , full_name= ? 
                 WHERE user_id=? AND role='STAFF'
                 """;
         try (Connection c=DatabaseConnection.getConnection();
@@ -115,8 +115,25 @@ public class UserDAO {
             ps.setString(1,username);
             ps.setString(2,fullname);
             ps.setInt(3,userId);
-            return ps.executeUpdate()>0;
+
+            int row=ps.executeUpdate();
+            if(row>0){
+                return true;
+            }
+            String checkSql= """
+                    SELECT user_id
+                    FROM users
+                    WHERE user_id=? AND role='STAFF'
+                    """;
+
+            try(PreparedStatement check=c.prepareStatement(checkSql)){
+                check.setInt(1,userId);
+                try(ResultSet rs=check.executeQuery()) {
+                    return rs.next();
+                }
+            }
         }catch (SQLException e){
+            System.out.println("Staff update failed");
             e.printStackTrace();
             return false;
         }
