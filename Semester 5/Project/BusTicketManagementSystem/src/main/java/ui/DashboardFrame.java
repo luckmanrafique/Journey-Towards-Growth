@@ -113,14 +113,14 @@ public class DashboardFrame extends JFrame{
         if(currentUser.getRole().equalsIgnoreCase("ADMIN")){
             contentPanel.add(new BusManagementPanel(),"buses");
             contentPanel.add(new RouteManagementPanel(), "routes");
-            addPlaceholder("Trip Management","Create and manage bus departure schedules.","trips");
+            contentPanel.add(new TripManagementPanel(), "trips");
             addPlaceholder("All Bookings","View and manage all passenger bookings.","bookings");
             addPlaceholder("Cancellation History","Monitor cancelled tickets and responsible staff. ","cancellations");
             addPlaceholder("Sales Reports","Review daily,weekly and monthly revenue.","reports");
             contentPanel.add(new StaffManagementPanel(), "staff");
 
         }else{
-            addPlaceholder("New Ticket Booking","Select  atrip and book passenger seats.","newbooking");
+            contentPanel.add(new SeatSelectionPanel(currentUser), "newbooking");
             addPlaceholder("Search Tickets","Find tickets using ticket number or phone.","search");
             addPlaceholder("Cancel Ticket","Cancel a confirmed passenger booking.","cancel");
             addPlaceholder("My Booking History","View tickets booked by your account.","mybookings");
