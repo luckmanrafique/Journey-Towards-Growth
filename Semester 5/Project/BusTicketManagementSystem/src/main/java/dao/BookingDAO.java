@@ -1,6 +1,7 @@
 
 package dao;
-
+import model.Booking;
+import java.util.ArrayList;
 import config.DatabaseConnection;
 
 import java.sql.*;
@@ -193,6 +194,180 @@ public class BookingDAO {
         }
 
         return null;
+    }
+
+    public List<Booking> getAllBookings(String phone, String status) {
+
+        List<Booking> bookings = new ArrayList<>();
+
+        String sql = """
+            SELECT
+                b.booking_id,
+                b.ticket_number,
+                b.customer_name,
+                b.phone,
+                bus.bus_number,
+                r.source,
+                r.destination,
+                t.departure_date,
+                t.departure_time,
+                (
+                    SELECT GROUP_CONCAT(
+                        bs.seat_number
+                        ORDER BY bs.seat_number
+                        SEPARATOR ', '
+                    )
+                    FROM booking_seats bs
+                    WHERE bs.booking_id = b.booking_id
+                ) AS seat_numbers,
+                b.seat_count,
+                b.total_amount,
+                b.booking_status,
+                u.full_name AS booked_by,
+                b.booking_time
+            FROM bookings b
+            JOIN trips t ON b.trip_id = t.trip_id
+            JOIN buses bus ON t.bus_id = bus.bus_id
+            JOIN routes r ON t.route_id = r.route_id
+            JOIN users u ON b.booked_by = u.user_id
+            WHERE b.phone LIKE ?
+            AND b.booking_status LIKE ?
+            ORDER BY b.booking_id DESC
+            """;
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            String phoneFilter = phone == null ? "" : phone.trim();
+            String statusFilter = status == null || status.equals("ALL")
+                    ? "%"
+                    : status;
+
+            ps.setString(1, "%" + phoneFilter + "%");
+            ps.setString(2, statusFilter);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    Booking booking = new Booking(
+                            rs.getInt("booking_id"),
+                            rs.getString("ticket_number"),
+                            rs.getString("customer_name"),
+                            rs.getString("phone"),
+                            rs.getString("bus_number"),
+                            rs.getString("source"),
+                            rs.getString("destination"),
+                            rs.getString("departure_date"),
+                            rs.getString("departure_time"),
+                            rs.getString("seat_numbers"),
+                            rs.getInt("seat_count"),
+                            rs.getDouble("total_amount"),
+                            rs.getString("booking_status"),
+                            rs.getString("booked_by"),
+                            rs.getString("booking_time")
+                    );
+
+                    bookings.add(booking);
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return bookings;
+    }
+
+    public List<Booking> getStaffBookings(
+            int staffId,
+            String phone,
+            String status
+    ) {
+
+        List<Booking> bookings = new ArrayList<>();
+
+        String sql = """
+            SELECT
+                b.booking_id,
+                b.ticket_number,
+                b.customer_name,
+                b.phone,
+                bus.bus_number,
+                r.source,
+                r.destination,
+                t.departure_date,
+                t.departure_time,
+                (
+                    SELECT GROUP_CONCAT(
+                        bs.seat_number
+                        ORDER BY bs.seat_number
+                        SEPARATOR ', '
+                    )
+                    FROM booking_seats bs
+                    WHERE bs.booking_id = b.booking_id
+                ) AS seat_numbers,
+                b.seat_count,
+                b.total_amount,
+                b.booking_status,
+                u.full_name AS booked_by,
+                b.booking_time
+            FROM bookings b
+            JOIN trips t ON b.trip_id = t.trip_id
+            JOIN buses bus ON t.bus_id = bus.bus_id
+            JOIN routes r ON t.route_id = r.route_id
+            JOIN users u ON b.booked_by = u.user_id
+            WHERE b.booked_by = ?
+            AND b.phone LIKE ?
+            AND b.booking_status LIKE ?
+            ORDER BY b.booking_id DESC
+            """;
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            String phoneFilter = phone == null ? "" : phone.trim();
+
+            String statusFilter =
+                    status == null || status.equals("ALL")
+                            ? "%"
+                            : status;
+
+            ps.setInt(1, staffId);
+            ps.setString(2, "%" + phoneFilter + "%");
+            ps.setString(3, statusFilter);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    Booking booking = new Booking(
+                            rs.getInt("booking_id"),
+                            rs.getString("ticket_number"),
+                            rs.getString("customer_name"),
+                            rs.getString("phone"),
+                            rs.getString("bus_number"),
+                            rs.getString("source"),
+                            rs.getString("destination"),
+                            rs.getString("departure_date"),
+                            rs.getString("departure_time"),
+                            rs.getString("seat_numbers"),
+                            rs.getInt("seat_count"),
+                            rs.getDouble("total_amount"),
+                            rs.getString("booking_status"),
+                            rs.getString("booked_by"),
+                            rs.getString("booking_time")
+                    );
+
+                    bookings.add(booking);
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return bookings;
     }
 
 }
