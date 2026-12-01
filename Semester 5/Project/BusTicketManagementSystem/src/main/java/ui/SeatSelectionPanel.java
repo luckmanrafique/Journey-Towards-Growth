@@ -14,7 +14,7 @@ import java.util.*;
 import java.util.List;
 
 public class SeatSelectionPanel extends JPanel {
-
+//    private final String dFont=
     private final SeatDAO seatDAO = new SeatDAO();
     private final BookingDAO bookingDAO = new BookingDAO();
 

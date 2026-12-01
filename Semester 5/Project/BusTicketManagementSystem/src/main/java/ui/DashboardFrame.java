@@ -1,5 +1,7 @@
 package ui;
 import model.User;
+import dao.DashboardDAO;
+
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -16,6 +18,17 @@ public class DashboardFrame extends JFrame{
     private final Color BACKGROUND=new Color(245,247,250);
     private final Color WHITE=Color.WHITE;
 
+    private final DashboardDAO dashboardDAO = new DashboardDAO();
+    private JLabel totalBusesValue;
+    private JLabel todaysTripsValue;
+    private JLabel ticketsSoldTodayValue;
+    private JLabel cancelledTicketsValue;
+
+    private JLabel todaysBookingsValue;
+    private JLabel availableTripsValue;
+    private JLabel myCancellationsValue;
+    private JLabel todaysSalesValue;
+
     public DashboardFrame(User user){
         this.currentUser=user;
         setTitle("Bus Ticket Management System");
@@ -24,6 +37,8 @@ public class DashboardFrame extends JFrame{
         setLocationRelativeTo(null);
         setMinimumSize(new Dimension(1000,650));
         createDashboard();
+        loadAdminDashboardStats();
+        loadStaffDashboardStats();
     }
     public void createDashboard(){
         JPanel mainPanel=new JPanel(new BorderLayout());
@@ -44,11 +59,13 @@ public class DashboardFrame extends JFrame{
         logo.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel subtitle=new JLabel("MANAGEMENT SYSTEM");
         subtitle.setFont(new Font(dFont,Font.PLAIN,11));
+        subtitle.setForeground(WHITE);
         subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel roleLabel=new JLabel(currentUser.getRole()+" PANEL");
         roleLabel.setFont(new Font(dFont,Font.BOLD,12));
         roleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        roleLabel.setForeground(WHITE);
 
         sidebar.add(logo);
         sidebar.add(Box.createVerticalStrut(5));
@@ -114,17 +131,17 @@ public class DashboardFrame extends JFrame{
             contentPanel.add(new BusManagementPanel(),"buses");
             contentPanel.add(new RouteManagementPanel(), "routes");
             contentPanel.add(new TripManagementPanel(), "trips");
-            addPlaceholder("All Bookings","View and manage all passenger bookings.","bookings");
-            addPlaceholder("Cancellation History","Monitor cancelled tickets and responsible staff. ","cancellations");
-            addPlaceholder("Sales Reports","Review daily,weekly and monthly revenue.","reports");
+            contentPanel.add(new AdminBookingManagementPanel(),"bookings");
+            contentPanel.add(new CancellationHistoryPanel(currentUser, true), "cancellations");
+            contentPanel.add(new ReportsPanel(),"reports");
             contentPanel.add(new StaffManagementPanel(), "staff");
 
         }else{
             contentPanel.add(new SeatSelectionPanel(currentUser), "newbooking");
-            addPlaceholder("Search Tickets","Find tickets using ticket number or phone.","search");
-            addPlaceholder("Cancel Ticket","Cancel a confirmed passenger booking.","cancel");
-            addPlaceholder("My Booking History","View tickets booked by your account.","mybookings");
-            addPlaceholder("My Cancellation History","View tickets cancelled by your account.","mycancellations");
+            contentPanel.add(new SearchTicketPanel(), "search");
+            contentPanel.add(new CancelTicketPanel(currentUser), "cancel");
+            contentPanel.add(new MyBookingsPanel(currentUser),"mybookings");
+            contentPanel.add(new CancellationHistoryPanel(currentUser, false), "mycancellations");
         }
         main.add(contentPanel,BorderLayout.CENTER);
         return main;
@@ -163,35 +180,62 @@ public class DashboardFrame extends JFrame{
         description.setFont(new Font(dFont,Font.PLAIN,15));
         description.setForeground(Color.GRAY);
 
+
         top.add(welcome);
         top.add(Box.createVerticalStrut(8));
         top.add(description);
-        top.add(Box.createVerticalStrut(30));
+        top.add(Box.createVerticalStrut(15));
+
+        JButton refreshButton = new JButton("Refresh Statistics");
+
+        refreshButton.setFont(new Font(dFont, Font.BOLD, 13));
+        refreshButton.setBackground(NAVY);
+        refreshButton.setForeground(Color.BLACK);
+        refreshButton.setFocusPainted(false);
+        refreshButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        refreshButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        refreshButton.addActionListener(e -> {
+            loadAdminDashboardStats();
+            loadStaffDashboardStats();
+        });
+
+        top.add(refreshButton);
+        top.add(Box.createVerticalStrut(20));
+
 
         JPanel cards=new JPanel(new GridLayout(2,2,18,18));
         cards.setOpaque(false);
 
         if(currentUser.getRole().equalsIgnoreCase("ADMIN")){
-            cards.add(createStartCard("Total Buses","--"));
-            cards.add(createStartCard("Today's Trips","--"));
-            cards.add(createStartCard("Tickets Sold Today","--"));
-            cards.add(createStartCard("Cancelled Tickets","--"));
+
+            totalBusesValue = new JLabel("--");
+            todaysTripsValue = new JLabel("--");
+            ticketsSoldTodayValue = new JLabel("--");
+            cancelledTicketsValue = new JLabel("--");
+
+            cards.add(createStartCard("Total Buses", totalBusesValue));
+            cards.add(createStartCard("Today's Trips", todaysTripsValue));
+            cards.add(createStartCard("Tickets Sold Today", ticketsSoldTodayValue));
+            cards.add(createStartCard("Cancelled Tickets", cancelledTicketsValue));
 
         }else{
-            cards.add(createStartCard("Today's Bookings","--"));
-            cards.add(createStartCard("Available Trips","--"));
-            cards.add(createStartCard("My Cansellations","--"));
-            cards.add(createStartCard("Today's Sales","--"));
 
+            todaysBookingsValue = new JLabel("--");
+            availableTripsValue = new JLabel("--");
+            myCancellationsValue = new JLabel("--");
+            todaysSalesValue = new JLabel("--");
+
+            cards.add(createStartCard("Today's Bookings", todaysBookingsValue));
+            cards.add(createStartCard("Available Trips", availableTripsValue));
+            cards.add(createStartCard("My Cancellations", myCancellationsValue));
+            cards.add(createStartCard("Today's Sales", todaysSalesValue));
         }
-        JLabel note=new JLabel("Statistics will appear here after database integration.");
-        note.setFont(new Font(dFont,Font.ITALIC,13));
-        note.setForeground(Color.GRAY);
 
         JPanel center=new JPanel(new BorderLayout());
         center.setOpaque(false);
         center.add(cards,BorderLayout.NORTH);
-        center.add(note,BorderLayout.CENTER);
+
         center.setBorder(BorderFactory.createEmptyBorder(0,0,0,0));
 
         panel.add(top,BorderLayout.NORTH);
@@ -222,6 +266,36 @@ public class DashboardFrame extends JFrame{
 
         return card;
     }
+
+    private JPanel createStartCard(String title, JLabel valueLabel){
+
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(WHITE);
+
+        card.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(
+                                new Color(225, 230, 238)
+                        ),
+                        BorderFactory.createEmptyBorder(22, 22, 22, 22)
+                )
+        );
+
+        JLabel titleLabel = new JLabel(title);
+        titleLabel.setFont(new Font(dFont, Font.PLAIN, 15));
+        titleLabel.setForeground(Color.GRAY);
+
+        valueLabel.setFont(new Font(dFont, Font.BOLD, 30));
+        valueLabel.setForeground(NAVY);
+
+        card.add(titleLabel);
+        card.add(Box.createVerticalStrut(15));
+        card.add(valueLabel);
+
+        return card;
+    }
+
     private void addPlaceholder(String title,String description,String cardName){
         JPanel page=new JPanel();
         page.setLayout(new BoxLayout(page,BoxLayout.Y_AXIS));
@@ -251,6 +325,63 @@ public class DashboardFrame extends JFrame{
 
         contentPanel.add(page,cardName);
     }
+
+    private void loadAdminDashboardStats(){
+
+        if(!currentUser.getRole().equalsIgnoreCase("ADMIN")){
+            return;
+        }
+
+        totalBusesValue.setText(
+                String.valueOf(dashboardDAO.getTotalBuses())
+        );
+
+        todaysTripsValue.setText(
+                String.valueOf(dashboardDAO.getTodaysTrips())
+        );
+
+        ticketsSoldTodayValue.setText(
+                String.valueOf(dashboardDAO.getTicketsSoldToday())
+        );
+
+        cancelledTicketsValue.setText(
+                String.valueOf(dashboardDAO.getCancelledTickets())
+        );
+    }
+
+    private void loadStaffDashboardStats(){
+
+        if(!currentUser.getRole().equalsIgnoreCase("STAFF")){
+            return;
+        }
+
+        int staffId = currentUser.getUserID();
+
+        todaysBookingsValue.setText(
+                String.valueOf(
+                        dashboardDAO.getTodaysStaffBookings(staffId)
+                )
+        );
+
+        availableTripsValue.setText(
+                String.valueOf(
+                        dashboardDAO.getAvailableTrips()
+                )
+        );
+
+        myCancellationsValue.setText(
+                String.valueOf(
+                        dashboardDAO.getStaffCancellations(staffId)
+                )
+        );
+
+        double sales = dashboardDAO.getTodaysStaffSales(staffId);
+
+        todaysSalesValue.setText(
+                "৳ " + String.format("%,.2f", sales)
+        );
+    }
+
     private void logout(){
         int choice=JOptionPane.showConfirmDialog(
                 this,
