@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
@@ -995,7 +994,6 @@ admin_menu() {
 login
 
 while true; do
-
     header
 
     printf "${GREEN}Logged in:${RESET} ${BOLD}%s${RESET} " "$USER_NAME"
@@ -1040,9 +1038,7 @@ while true; do
         *)
             error_msg "Invalid option. Please try again."
             ;;
-
     esac
 
     waitkey
-
 done
