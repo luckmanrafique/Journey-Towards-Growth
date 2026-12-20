@@ -1,0 +1,22 @@
+In an online shopping system, customers place orders and make
+payments. Errors may occur if a customer has invalid account
+information or attempts to pay with insufficient balance.
+Analyze the above scenario and write a Java program that uses
+built-in and user-defined exception classes to handle these
+situations. Use throw, throws, try, and catch, and demonstrate
+exception propagation by calling a method that throws an exception
+and handling it in the main method. Display appropriate messages
+for each case and continue processing remaining customers.
+
+
+Expected Output:
+Processing customer 1:
+Name: Anika
+Payment successful!
+
+Processing customer 2:
+Error: Customer account not found. Skipping this customer.
+
+Processing customer 3:
+Name: Fahim
+Exception caught: Insufficient balance for payment.
