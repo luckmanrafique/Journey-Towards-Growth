@@ -1,0 +1,15 @@
+A university collects student IDs from different departments,
+which may include duplicates due to data entry errors. The
+system must store the IDs in ascending order while removing
+duplicates.
+
+Develop a Java program using a Set framework to achieve this.
+Create a class named Student with one attribute (id) and an
+appropriate constructor. In the main method, insert at least
+5 Student objects (including duplicate IDs) into the Set and
+display the stored IDs.
+
+
+Expected Output:
+Student IDs in sorted order:
+101, 102, 103, 105
