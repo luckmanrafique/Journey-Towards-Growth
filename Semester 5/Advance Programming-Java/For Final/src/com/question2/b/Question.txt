@@ -1,0 +1,14 @@
+Construct a Java program that reads a line of product names
+from a file named products.txt. For the line, split it into
+words using spaces, replace all vowels (a, e, i, o, u and
+uppercase versions) with the character #, and convert each
+word to uppercase. Concatenate the transformed words using
+spaces to form the processed line, and write the result to
+a new file named transformed_products.txt.
+
+Expected Output:
+products.txt:
+Mobile Phone Laptop
+
+transformed_products.txt:
+M#B#L# PH#N# L#PT#P
