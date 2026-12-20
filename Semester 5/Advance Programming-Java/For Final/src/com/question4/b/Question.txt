@@ -1,0 +1,13 @@
+Arif is developing a system where two independent tasks
+need to be executed using threads: one displays numbers
+from 1 to 5, and the other displays characters from A to E.
+
+Analyze the above problem and write a Java program where one
+task is implemented by extending the Thread class and the other
+by implementing the Runnable interface. Create and start both
+threads to perform their tasks.
+
+
+Expected Output:
+1 2 3 4 5
+A B C D E
