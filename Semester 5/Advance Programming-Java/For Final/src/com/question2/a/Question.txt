@@ -1,0 +1,8 @@
+Arif is tasked with printing a student's ID, name, and CGPA
+using a single reusable structure, as these values are of
+different data types (Integer, String, and Double).
+Now, examine a Java program that uses a generic class to
+store and display these values. The class should include
+variables, a constructor, and a method to display the data.
+In the main method, create an object using appropriate data
+types and display the values.

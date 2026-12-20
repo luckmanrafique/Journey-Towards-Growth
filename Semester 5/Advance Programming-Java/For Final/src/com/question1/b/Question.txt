@@ -1,0 +1,4 @@
+Show a Java program by creating a class named Employee with three attributes (id, name, and salary)
+and an appropriate constructor. In the main method, create a LinkedList that stores Employee objects,
+insert any 5 Employee objects into the list, remove the first Employee object from the list, and
+finally display the last Employee object without removing it.
