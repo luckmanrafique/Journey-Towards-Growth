@@ -6,3 +6,8 @@ store and display these values. The class should include
 variables, a constructor, and a method to display the data.
 In the main method, create an object using appropriate data
 types and display the values.
+
+Expected Output:
+Student ID: 101
+Name: Arif
+CGPA: 3.75
