@@ -1,0 +1,3 @@
+rite a Java program to take a sentence as input. 
+Find the word with the highest and lowest length 
+using a String array and display them with their lengths. 

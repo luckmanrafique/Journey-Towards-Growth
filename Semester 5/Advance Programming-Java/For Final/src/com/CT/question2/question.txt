@@ -1,0 +1,14 @@
+An employee performance evaluation system calculates
+the average monthly working hours of employees using an integer array.
+The program takes the total number of employees and the monthly working hours
+of each employee as input.
+Invalid array size, invalid array indexing, division by zero etc.
+Java Runtime Environment (JRE) generated exceptions may occur,
+along with monthly working hours exceeding 240 or below 0
+which must generate a custom exception named InvalidWorkingHoursException,
+including a custom error message for each case.
+Now, analyzing the above scenario, Develop a Java program that handles
+the JRE-generated exceptions using a multi-catch block inside the employee
+performance processing method
+and propagates the custom exception using throws for handling in the main
+method.
