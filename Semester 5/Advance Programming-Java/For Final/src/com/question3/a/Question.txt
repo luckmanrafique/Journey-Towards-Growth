@@ -1,0 +1,16 @@
+In an online ticket booking system, a user selects the number of
+tickets to purchase. However, an error may occur if the user
+enters a negative number or does not select any ticket.
+Build a Java program which takes the number of tickets as input
+and calculates the total cost. Use try and catch blocks to handle
+possible exceptions. Use the finally block to display a message
+indicating that the booking attempt has been completed.
+
+Expected Output:
+Enter number of tickets: -3
+Error: Invalid number of tickets.
+Booking process completed.
+
+Enter number of tickets: 0
+Error: No tickets selected.
+Booking process completed.
